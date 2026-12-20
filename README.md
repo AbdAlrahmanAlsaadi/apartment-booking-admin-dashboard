@@ -1,34 +1,38 @@
-# لوحة تحكم الأدمن — حجز الشقق
+# Apartment Booking — Admin Dashboard
 
-داشبورد React + TypeScript + Vite بمعمارية Feature-Based، عربي RTL، مربوط بـ API مشروع حجز الشقق.
+A modern React + TypeScript admin dashboard for managing the Apartment Booking platform.
 
-## التشغيل المحلي
+## ✨ Features
+
+- 🔐 **Admin sign-in** — secure login for platform administrators.
+- 📊 **Interactive overview** — at-a-glance statistics and insights about the platform's activity.
+- 👥 **User management** — approve, reject, or delete user accounts, with ID photo review.
+- 🏠 **Apartments** — browse and manage apartment listings.
+- 📅 **Bookings** — track and manage reservations.
+- ⭐ **Reviews** — view and moderate user reviews.
+- 🔔 **Notifications** — stay up to date with platform events.
+- ⚙️ **Settings** — configure dashboard and platform preferences.
+- 🌓 **Dark / Light mode** — switch between themes for comfortable viewing.
+- 🎯 **Action icons** — clear, consistent icons for every action across the dashboard.
+- 🌍 **Arabic RTL interface** — a fully right-to-left Arabic user experience.
+
+## 🛠 Tech Stack
+
+- **React**
+- **TypeScript**
+- **Vite**
+- **React Router**
+- **TanStack Query**
+
+## 🚀 Getting Started
 
 ```bash
 npm install
 npm run dev
 ```
 
-يفتح على `http://127.0.0.1:5173` ويستخدم Vite proxy للوصول إلى الـ API المنشور (لتفادي قيود CORS بالإنتاج أثناء التطوير).
+Set the API base URL in your environment (see `.env.example`):
 
-## البناء
-
-```bash
-npm run build
+```env
+VITE_API_BASE_URL=https://your-api.example.com/api/v1
 ```
-
-## النشر
-
-عند النشر على دومين مستقل: اضبط `VITE_API_BASE_URL` على عنوان الـ API مع `/api/v1`، وأضف دومين الداشبورد إلى `CORS_ORIGINS` في خدمة الباك إند. البديل: تقديم الداشبورد من نفس خدمة Nest فيختفي CORS.
-
-## التنظيم
-
-`src/features/<feature>/` لكل قسم (auth, dashboard, users, apartments, bookings, reviews, notifications, settings) وفيه `api.ts` و`hooks.ts` والصفحة، و`src/shared/` للمكوّنات وعميل الـ API المشترك.
-
-## الباك إند
-
-الداشبورد يتصل بباك إند NestJS المنشور على:
-`https://apartment-booking-api-3vds.onrender.com/api/v1`
-(ريبو الباك إند: https://github.com/AbdAlrahmanAlsaadi/apartment-booking-nestjs)
-
-متغير البيئة `VITE_API_BASE_URL` يضبط عنوان الـ API؛ انظر `.env.example`.
