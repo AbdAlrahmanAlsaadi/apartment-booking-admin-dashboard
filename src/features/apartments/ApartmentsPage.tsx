@@ -12,15 +12,19 @@ const amenityLabel: Record<string, string> = {
 
 export default function ApartmentsPage() {
   const [search, setSearch] = useState(""); const [debounced, setDebounced] = useState("");
+  const [searchFocused, setSearchFocused] = useState(false);
   const [page, setPage] = useState(1); const [selected, setSelected] = useState<Apartment | null>(null);
   useEffect(() => { const t = setTimeout(() => { setDebounced(search); setPage(1); }, 400); return () => clearTimeout(t); }, [search]);
-  const query = useApartments({ search: debounced || undefined, page });
+  const query = useApartments(
+    { search: debounced || undefined, page },
+    !!selected || searchFocused || search !== debounced,
+  );
   return (
     <>
       <PageHead title="الشقق" sub="كل الشقق المنشورة على المنصة وملّاكها" />
       <div className="toolbar"><div className="field search">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input placeholder="ابحث بعنوان الشقة أو المدينة…" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <input placeholder="ابحث بعنوان الشقة أو المدينة…" value={search} onChange={(e) => setSearch(e.target.value)} onFocus={() => setSearchFocused(true)} onBlur={() => setSearchFocused(false)} />
       </div></div>
       {query.isLoading ? <Loading />
         : query.isError ? <ErrorBox message={(query.error as Error).message} retry={() => query.refetch()} />
