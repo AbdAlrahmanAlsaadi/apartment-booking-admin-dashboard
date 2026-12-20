@@ -7,12 +7,16 @@ import { useBookings, useCancelBooking } from "./hooks";
 
 export default function BookingsPage() {
   const [search, setSearch] = useState(""); const [debounced, setDebounced] = useState("");
+  const [searchFocused, setSearchFocused] = useState(false);
   const [status, setStatus] = useState(""); const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<Booking | null>(null);
   const [cancelling, setCancelling] = useState<Booking | null>(null);
   const [reason, setReason] = useState(""); const [notice, setNotice] = useState("");
   useEffect(() => { const t = setTimeout(() => { setDebounced(search); setPage(1); }, 400); return () => clearTimeout(t); }, [search]);
-  const query = useBookings({ status: status || undefined, search: debounced || undefined, page });
+  const query = useBookings(
+    { status: status || undefined, search: debounced || undefined, page },
+    !!selected || !!cancelling || searchFocused || search !== debounced,
+  );
   const cancel = useCancelBooking();
   const notFound = query.isError && (query.error as { status?: number }).status === 404;
 
@@ -23,7 +27,7 @@ export default function BookingsPage() {
       <div className="toolbar">
         <div className="field search">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input placeholder="ابحث باسم المستأجر أو الشقة أو المدينة…" value={search} onChange={(e) => setSearch(e.target.value)} />
+          <input placeholder="ابحث باسم المستأجر أو الشقة أو المدينة…" value={search} onChange={(e) => setSearch(e.target.value)} onFocus={() => setSearchFocused(true)} onBlur={() => setSearchFocused(false)} />
         </div>
         <div className="field"><select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
           <option value="">كل الحالات</option>
