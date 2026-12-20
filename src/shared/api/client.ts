@@ -9,7 +9,7 @@ export const setRefreshToken = (t: string | null) =>
 export class ApiError extends Error { constructor(public status: number, message: string) { super(message); } }
 
 async function parseError(res: Response): Promise<ApiError> {
-  let msg = `حدث خطأ (${res.status})`;
+  let msg = localStorage.getItem("admin-dashboard-lang") === "en" ? `Something went wrong (${res.status})` : `حدث خطأ (${res.status})`;
   try { const j = await res.json(); msg = Array.isArray(j.message) ? j.message.join("، ") : j.message || msg; } catch { /* ignore */ }
   return new ApiError(res.status, msg);
 }

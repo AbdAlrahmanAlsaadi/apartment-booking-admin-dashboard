@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Badge, Empty, ErrorBox, IconActionButton, Loading, Modal, PageHead, useToast, userTone } from "../../shared/components/ui";
-import { bookingStatusLabel, fmtDate, fmtNum, initials, roleLabel, userStatusLabel } from "../../shared/lib/format";
+import { fmtDate, fmtNum, initials } from "../../shared/lib/format";
+import { useLanguage, TranslationKey } from "../../shared/i18n/LanguageContext";
 import { useUserActions } from "../users/hooks";
 import { useApartmentsOverview, useBookingStatusCounts, usePendingUsers, useStats, useUnread, useUserStatusCounts } from "./hooks";
 
@@ -13,6 +14,7 @@ const icons = {
 };
 
 function CountUp({ value, decimals = 0 }: { value: number; decimals?: number }) {
+  const { lang } = useLanguage();
   const [shown, setShown] = useState(0);
   const raf = useRef(0);
   useEffect(() => {
@@ -25,17 +27,18 @@ function CountUp({ value, decimals = 0 }: { value: number; decimals?: number }) 
     raf.current = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf.current);
   }, [value]);
-  return <>{new Intl.NumberFormat("ar-SY", { minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(shown)}</>;
+  return <>{new Intl.NumberFormat(lang === "ar" ? "ar-SY" : "en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(shown)}</>;
 }
 
 type Metric = "platform" | "users" | "bookings";
-const metricTabs: { key: Metric; label: string }[] = [
-  { key: "platform", label: "المنصة" },
-  { key: "users", label: "المستخدمون" },
-  { key: "bookings", label: "الحجوزات" },
+const metricTabs: { key: Metric; labelKey: TranslationKey }[] = [
+  { key: "platform", labelKey: "dash.metricPlatform" },
+  { key: "users", labelKey: "dash.metricUsers" },
+  { key: "bookings", labelKey: "dash.metricBookings" },
 ];
 
 export default function DashboardPage() {
+  const { t, dir } = useLanguage();
   const [metric, setMetric] = useState<Metric>("platform");
   const [hoverBar, setHoverBar] = useState<string | null>(null);
   const [hoverSeg, setHoverSeg] = useState<string | null>(null);
@@ -60,32 +63,32 @@ export default function DashboardPage() {
     return { avg, rated: rated.length, govs: [...byGov.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5) };
   }, [apartments.data]);
 
-  if (stats.isLoading) return <><PageHead title="نظرة عامة" /><Loading rows={6} /></>;
-  if (stats.isError) return <><PageHead title="نظرة عامة" /><ErrorBox message={(stats.error as Error).message} retry={() => stats.refetch()} /></>;
+  if (stats.isLoading) return <><PageHead title={t("dash.title")} /><Loading rows={6} /></>;
+  if (stats.isError) return <><PageHead title={t("dash.title")} /><ErrorBox message={(stats.error as Error).message} retry={() => stats.refetch()} /></>;
   const s = stats.data!;
   const uc = userCounts.data;
   const acceptRate = uc && uc.approved + uc.rejected > 0 ? Math.round((uc.approved / (uc.approved + uc.rejected)) * 100) : null;
 
   const cards = [
-    { label: "إجمالي المستخدمين", value: s.users, note: `${fmtNum(s.owners)} مالك · ${fmtNum(s.tenants)} مستأجر`, icon: icons.users, gold: false, to: "/users" },
-    { label: "طلبات بانتظار الموافقة", value: s.pendingUsers, note: "تحتاج مراجعة الأدمن", icon: icons.pending, gold: true, to: "/users?status=pending" },
-    { label: "الشقق المنشورة", value: s.apartments, note: "شقة نشطة على المنصة", icon: icons.home, gold: false, to: "/apartments" },
-    { label: "إجمالي الحجوزات", value: s.bookings, note: "حجز منذ إطلاق المنصة", icon: icons.calendar, gold: false, to: "/bookings" },
+    { label: t("dash.totalUsers"), value: s.users, note: t("dash.ownersTenants", { owners: fmtNum(s.owners), tenants: fmtNum(s.tenants) }), icon: icons.users, gold: false, to: "/users" },
+    { label: t("dash.pendingRequests"), value: s.pendingUsers, note: t("dash.needsReview"), icon: icons.pending, gold: true, to: "/users?status=pending" },
+    { label: t("dash.publishedApartments"), value: s.apartments, note: t("dash.activeOnPlatform"), icon: icons.home, gold: false, to: "/apartments" },
+    { label: t("dash.totalBookings"), value: s.bookings, note: t("dash.sinceLaunch"), icon: icons.calendar, gold: false, to: "/bookings" },
   ];
 
   const barSets: Record<Metric, { label: string; value: number; gold?: boolean }[] | null> = {
     platform: [
-      { label: "المستخدمون", value: s.users }, { label: "الملّاك", value: s.owners },
-      { label: "المستأجرون", value: s.tenants }, { label: "الشقق", value: s.apartments },
-      { label: "الحجوزات", value: s.bookings, gold: true },
+      { label: t("dash.users"), value: s.users }, { label: t("dash.owners"), value: s.owners },
+      { label: t("dash.tenants"), value: s.tenants }, { label: t("dash.apartments"), value: s.apartments },
+      { label: t("dash.bookings"), value: s.bookings, gold: true },
     ],
     users: uc ? [
-      { label: "مقبولون", value: uc.approved }, { label: "بانتظار الموافقة", value: uc.pending, gold: true },
-      { label: "مرفوضون", value: uc.rejected }, { label: "ملّاك شقق", value: s.owners },
-      { label: "مستأجرون", value: s.tenants },
+      { label: t("dash.approvedPlural"), value: uc.approved }, { label: t("dash.pendingPlural"), value: uc.pending, gold: true },
+      { label: t("dash.rejectedPlural"), value: uc.rejected }, { label: t("dash.ownersPlural"), value: s.owners },
+      { label: t("dash.tenants"), value: s.tenants },
     ] : null,
     bookings: bookingCounts.data
-      ? Object.entries(bookingCounts.data).map(([st, value], i) => ({ label: bookingStatusLabel[st] ?? st, value, gold: i === 1 }))
+      ? Object.entries(bookingCounts.data).map(([st, value], i) => ({ label: t(`bookingStatus.${st}` as TranslationKey) ?? st, value, gold: i === 1 }))
       : null,
   };
   const bars = barSets[metric];
@@ -93,12 +96,12 @@ export default function DashboardPage() {
   const barTotal = bars?.reduce((sum, b) => sum + b.value, 0) ?? 0;
 
   const segments = uc ? [
-    { key: "approved", label: "مقبولون", value: uc.approved, color: "#3b82c4" },
-    { key: "pending", label: "بانتظار الموافقة", value: uc.pending, color: "#c9a227" },
-    { key: "rejected", label: "مرفوضون", value: uc.rejected, color: "#b3261e" },
+    { key: "approved", label: t("dash.approvedPlural"), value: uc.approved, color: "#3b82c4" },
+    { key: "pending", label: t("dash.pendingPlural"), value: uc.pending, color: "#c9a227" },
+    { key: "rejected", label: t("dash.rejectedPlural"), value: uc.rejected, color: "#b3261e" },
   ] : [
-    { key: "owners", label: "ملّاك شقق", value: s.owners, color: "#3b82c4" },
-    { key: "tenants", label: "مستأجرون", value: s.tenants, color: "#3b82c4" },
+    { key: "owners", label: t("dash.ownersPlural"), value: s.owners, color: "#3b82c4" },
+    { key: "tenants", label: t("dash.tenants"), value: s.tenants, color: "#3b82c4" },
   ];
   const segTotal = Math.max(segments.reduce((sum, x) => sum + x.value, 0), 1);
   const R = 54, C = 2 * Math.PI * R;
@@ -113,37 +116,37 @@ export default function DashboardPage() {
 
   const approve = (id: string, name: string) =>
     actions.approve.mutate(id, {
-      onSuccess: () => toast(`تمت الموافقة على ${name}`),
+      onSuccess: () => toast(t("dash.approvedToast", { name })),
       onError: (e) => toast((e as Error).message, "error"),
     });
   const reject = () => {
     if (!rejecting || !reason.trim()) return;
     actions.reject.mutate({ id: rejecting.id, reason: reason.trim() }, {
-      onSuccess: () => { toast(`تم رفض طلب ${rejecting.name}`); setRejecting(null); setReason(""); },
+      onSuccess: () => { toast(t("dash.rejectedToast", { name: rejecting.name })); setRejecting(null); setReason(""); },
       onError: (e) => toast((e as Error).message, "error"),
     });
   };
 
   return (
     <>
-      <PageHead title="نظرة عامة" sub="إحصائيات حية وتفاعلية عن منصة حجز الشقق"
-        action={<IconActionButton icon="refresh" label="تحديث البيانات" tone="slate" onClick={() => { stats.refetch(); pending.refetch(); userCounts.refetch(); toast("تم تحديث الإحصائيات"); }} />} />
+      <PageHead title={t("dash.title")} sub={t("dash.sub")}
+        action={<IconActionButton icon="refresh" label={t("dash.refresh")} tone="slate" onClick={() => { stats.refetch(); pending.refetch(); userCounts.refetch(); toast(t("dash.refreshed")); }} />} />
       <div className="stats-grid">
         {cards.map((c, i) => (
           <Link key={c.label} to={c.to} className={`card stat reveal ${c.gold ? "gold" : ""}`} style={{ animationDelay: `${i * 70}ms` }}>
             <div className="stat-label">{c.label}<span className="stat-icon">{c.icon}</span></div>
             <div className="stat-value"><CountUp value={c.value} /></div>
-            <div className="stat-note">{c.note}<span className="stat-go">عرض ←</span></div>
+            <div className="stat-note">{c.note}<span className="stat-go">{t("common.view")} {dir === "rtl" ? "←" : "→"}</span></div>
           </Link>
         ))}
       </div>
 
       <div className="mini-grid">
         {[
-          { label: "متوسط تقييم الشقق", value: <CountUp value={aptStats.avg} decimals={1} />, note: `من ${fmtNum(aptStats.rated)} شقة مقيّمة`, to: "/reviews" },
-          { label: "نسبة قبول التسجيلات", value: acceptRate === null ? "—" : <><CountUp value={acceptRate} />٪</>, note: uc ? `${fmtNum(uc.approved)} مقبول · ${fmtNum(uc.rejected)} مرفوض` : "جارٍ الحساب…", to: "/users" },
-          { label: "إشعارات غير مقروءة", value: <CountUp value={unread.data?.unreadCount ?? 0} />, note: "إشعارات حساب الأدمن", to: "/notifications" },
-          { label: "حجوزات لكل شقة", value: <CountUp value={s.apartments ? s.bookings / s.apartments : 0} decimals={1} />, note: "متوسط الحجوزات على الشقة", to: "/bookings" },
+          { label: t("dash.avgRating"), value: <CountUp value={aptStats.avg} decimals={1} />, note: t("dash.ratedApartments", { count: fmtNum(aptStats.rated) }), to: "/reviews" },
+          { label: t("dash.acceptRate"), value: acceptRate === null ? "—" : <><CountUp value={acceptRate} />٪</>, note: uc ? t("dash.approvedRejected", { approved: fmtNum(uc.approved), rejected: fmtNum(uc.rejected) }) : t("dash.calculating"), to: "/users" },
+          { label: t("dash.unreadNotifications"), value: <CountUp value={unread.data?.unreadCount ?? 0} />, note: t("dash.adminNotifications"), to: "/notifications" },
+          { label: t("dash.bookingsPerApartment"), value: <CountUp value={s.apartments ? s.bookings / s.apartments : 0} decimals={1} />, note: t("dash.bookingsPerApartmentNote"), to: "/bookings" },
         ].map((m, i) => (
           <Link key={m.label} to={m.to} className="card mini-stat reveal" style={{ animationDelay: `${280 + i * 70}ms` }}>
             <span>{m.label}</span><b>{m.value}</b><small>{m.note}</small>
@@ -154,11 +157,11 @@ export default function DashboardPage() {
       <div className="grid-2">
         <div className="card reveal" style={{ animationDelay: "420ms" }}>
           <div className="card-head">
-            <h2>أرقام المنصة</h2>
+            <h2>{t("dash.platformNumbers")}</h2>
             <div className="segmented" role="tablist">
-              {metricTabs.map((t) => (
-                <button key={t.key} role="tab" aria-selected={metric === t.key}
-                  className={metric === t.key ? "active" : ""} onClick={() => setMetric(t.key)}>{t.label}</button>
+              {metricTabs.map((tab) => (
+                <button key={tab.key} role="tab" aria-selected={metric === tab.key}
+                  className={metric === tab.key ? "active" : ""} onClick={() => setMetric(tab.key)}>{t(tab.labelKey)}</button>
               ))}
             </div>
           </div>
@@ -174,7 +177,7 @@ export default function DashboardPage() {
                   </div>
                   <b>{fmtNum(b.value)}</b>
                   {hoverBar === b.label && (
-                    <div className="chart-tip">{b.label}: {fmtNum(b.value)} ({barTotal ? Math.round((b.value / barTotal) * 100) : 0}٪ من المجموع)</div>
+                    <div className="chart-tip">{b.label}: {fmtNum(b.value)} ({barTotal ? Math.round((b.value / barTotal) * 100) : 0}٪ {t("dash.ofTotal")})</div>
                   )}
                 </div>
               ))}
@@ -182,20 +185,20 @@ export default function DashboardPage() {
           ) : (
             <div className="pad chart-note">
               {metric === "bookings"
-                ? "توزيع حالات الحجوزات يظهر فور نشر تحديث الباك إند (endpoint حجوزات الأدمن)."
-                : "جارٍ تحميل البيانات…"}
+                ? t("dash.bookingsBreakdownNote")
+                : t("common.loading")}
             </div>
           )}
           {aptStats.govs.length > 0 && (
             <div className="gov-strip">
-              <span className="gov-title">الشقق حسب المحافظة:</span>
+              <span className="gov-title">{t("dash.byGovernorate")}</span>
               {aptStats.govs.map(([gov, n]) => <span key={gov} className="gov-chip">{gov} <b>{fmtNum(n)}</b></span>)}
             </div>
           )}
         </div>
 
         <div className="card reveal" style={{ animationDelay: "500ms" }}>
-          <div className="card-head"><h2>توزيع المستخدمين</h2></div>
+          <div className="card-head"><h2>{t("dash.userDistribution")}</h2></div>
           <div className="donut-wrap">
             <svg width="140" height="140" viewBox="0 0 140 140" className="donut">
               <circle cx="70" cy="70" r={R} fill="none" stroke="var(--line-2)" strokeWidth="16" />
@@ -211,7 +214,7 @@ export default function DashboardPage() {
                 {fmtNum(activeSeg ? activeSeg.value : s.users)}
               </text>
               <text x="70" y="88" textAnchor="middle" className="donut-cap">
-                {activeSeg ? `${activeSeg.label} · ${activeSeg.pct}٪` : "مستخدم"}
+                {activeSeg ? `${activeSeg.label} · ${activeSeg.pct}٪` : t("dash.user")}
               </text>
             </svg>
             <div className="legend">
@@ -228,43 +231,43 @@ export default function DashboardPage() {
 
       <div className="quick-links reveal" style={{ animationDelay: "580ms" }}>
         {[
-          { to: "/users?status=pending", label: "مراجعة الطلبات المعلّقة", sub: `${fmtNum(s.pendingUsers)} بانتظار قرارك` },
-          { to: "/apartments", label: "تصفح الشقق", sub: `${fmtNum(s.apartments)} شقة منشورة` },
-          { to: "/bookings", label: "متابعة الحجوزات", sub: `${fmtNum(s.bookings)} حجز إجمالاً` },
-          { to: "/notifications", label: "الإشعارات", sub: `${fmtNum(unread.data?.unreadCount ?? 0)} غير مقروءة` },
+          { to: "/users?status=pending", label: t("dash.reviewPending"), sub: t("dash.awaitingDecision", { count: fmtNum(s.pendingUsers) }) },
+          { to: "/apartments", label: t("dash.browseApartments"), sub: t("dash.publishedCount", { count: fmtNum(s.apartments) }) },
+          { to: "/bookings", label: t("dash.followBookings"), sub: t("dash.bookingsTotal", { count: fmtNum(s.bookings) }) },
+          { to: "/notifications", label: t("dash.notifications"), sub: t("dash.unreadCount", { count: fmtNum(unread.data?.unreadCount ?? 0) }) },
         ].map((q) => (
-          <Link key={q.to} to={q.to} className="card quick-link"><b>{q.label}</b><span>{q.sub}</span><i>←</i></Link>
+          <Link key={q.to} to={q.to} className="card quick-link"><b>{q.label}</b><span>{q.sub}</span><i>{dir === "rtl" ? "←" : "→"}</i></Link>
         ))}
       </div>
 
       <div className="card reveal" style={{ marginTop: 16, animationDelay: "660ms" }}>
-        <div className="card-head"><h2>أحدث طلبات التسجيل</h2><Link to="/users?status=pending">عرض الكل</Link></div>
+        <div className="card-head"><h2>{t("dash.latestRequests")}</h2><Link to="/users?status=pending">{t("dash.viewAll")}</Link></div>
         {pending.isLoading ? <div className="pad"><div className="skeleton" /><div className="skeleton" /></div>
-          : !pending.data?.data.length ? <Empty title="لا توجد طلبات معلّقة" sub="كل طلبات التسجيل تمت مراجعتها" />
-          : <div className="table-wrap"><table><thead><tr><th>المستخدم</th><th>الدور</th><th>تاريخ التسجيل</th><th>الحالة</th><th>إجراء سريع</th></tr></thead>
+          : !pending.data?.data.length ? <Empty title={t("dash.noPending")} sub={t("dash.allReviewed")} />
+          : <div className="table-wrap"><table><thead><tr><th>{t("dash.colUser")}</th><th>{t("dash.colRole")}</th><th>{t("dash.colRegistered")}</th><th>{t("dash.colStatus")}</th><th>{t("dash.colQuickAction")}</th></tr></thead>
             <tbody>{pending.data.data.map((u) => (
               <tr key={u.id}>
                 <td><div className="person"><div className="avatar">{initials(u.fullName)}</div><div><b>{u.fullName}</b><span>{u.phone}</span></div></div></td>
-                <td>{roleLabel[u.role]}</td><td>{fmtDate(u.createdAt)}</td>
-                <td><Badge tone={userTone(u.status)}>{userStatusLabel[u.status]}</Badge></td>
+                <td>{t(`role.${u.role}` as TranslationKey)}</td><td>{fmtDate(u.createdAt)}</td>
+                <td><Badge tone={userTone(u.status)}>{t(`userStatus.${u.status}` as TranslationKey)}</Badge></td>
                 <td><div className="row-actions">
-                  <IconActionButton icon="approve" label={`الموافقة على ${u.fullName}`} tone="green" disabled={actions.approve.isPending} onClick={() => approve(u.id, u.fullName)} />
-                  <IconActionButton icon="reject" label={`رفض طلب ${u.fullName}`} tone="red" onClick={() => setRejecting({ id: u.id, name: u.fullName })} />
+                  <IconActionButton icon="approve" label={t("dash.approveOf", { name: u.fullName })} tone="green" disabled={actions.approve.isPending} onClick={() => approve(u.id, u.fullName)} />
+                  <IconActionButton icon="reject" label={t("dash.rejectOf", { name: u.fullName })} tone="red" onClick={() => setRejecting({ id: u.id, name: u.fullName })} />
                 </div></td>
               </tr>))}</tbody></table></div>}
       </div>
 
       {rejecting && (
-        <Modal title={`رفض طلب ${rejecting.name}`} onClose={() => setRejecting(null)}>
+        <Modal title={t("dash.rejectTitle", { name: rejecting.name })} onClose={() => setRejecting(null)}>
           <div className="modal-body">
-            <label className="lbl" htmlFor="reject-reason">سبب الرفض</label>
+            <label className="lbl" htmlFor="reject-reason">{t("dash.rejectReason")}</label>
             <textarea id="reject-reason" className="input" rows={3} value={reason}
-              onChange={(e) => setReason(e.target.value)} placeholder="اكتب سبب الرفض…" autoFocus />
+              onChange={(e) => setReason(e.target.value)} placeholder={t("dash.rejectReasonPh")} autoFocus />
             <div className="modal-actions">
               <button className="btn btn-primary" disabled={!reason.trim() || actions.reject.isPending} onClick={reject}>
-                {actions.reject.isPending ? "جارٍ الرفض…" : "تأكيد الرفض"}
+                {actions.reject.isPending ? t("dash.rejecting") : t("dash.confirmReject")}
               </button>
-              <button className="btn btn-ghost" onClick={() => setRejecting(null)}>إلغاء</button>
+              <button className="btn btn-ghost" onClick={() => setRejecting(null)}>{t("common.cancel")}</button>
             </div>
           </div>
         </Modal>

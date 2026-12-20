@@ -6,7 +6,7 @@ interface LoginResponse { accessToken: string; refreshToken: string; user: User;
 
 export async function login(phone: string, password: string): Promise<User> {
   const res = await api<LoginResponse>("/auth/login", { method: "POST", body: JSON.stringify({ phone, password }) });
-  if (res.user.role !== "admin") throw new Error("هذا الحساب ليس حساب مدير نظام، الدخول للأدمن فقط.");
+  if (res.user.role !== "admin") throw new Error(localStorage.getItem("admin-dashboard-lang") === "en" ? "This is not a system admin account; access is for admins only." : "هذا الحساب ليس حساب مدير نظام، الدخول للأدمن فقط.");
   setAccessToken(res.accessToken); setRefreshToken(res.refreshToken);
   return res.user;
 }

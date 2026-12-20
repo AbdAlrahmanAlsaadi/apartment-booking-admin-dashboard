@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "../../shared/components/ui";
+import { useLanguage } from "../../shared/i18n/LanguageContext";
 import * as notifApi from "./api";
 export const useNotifications = (page: number, unreadOnly: boolean) =>
   useQuery({
@@ -33,6 +34,7 @@ export const useUnreadCount = () =>
 export function useBrowserNotificationAlerts(unreadCount: number | undefined) {
   const navigate = useNavigate();
   const toast = useToast();
+  const { t, lang, dir } = useLanguage();
   const previous = useRef<number | null>(null);
   const permissionAsked = useRef(false);
 
@@ -56,16 +58,16 @@ export function useBrowserNotificationAlerts(unreadCount: number | undefined) {
       .then((page) => page.data[0])
       .catch(() => undefined)
       .then((latest) => {
-        const title = latest?.title ?? "إشعار جديد";
-        const extra = arrived > 1 ? ` (و${arrived - 1} إشعارات جديدة أخرى)` : "";
-        const body = `${latest?.body ?? "وصل إشعار جديد إلى لوحة التحكم."}${extra}`;
+        const title = latest?.title ?? t("notif.new");
+        const extra = arrived > 1 ? t("notif.moreNew", { count: arrived - 1 }) : "";
+        const body = `${latest?.body ?? t("notif.arrived")}${extra}`;
         toast(`${title}: ${body}`);
         if ("Notification" in window && Notification.permission === "granted") {
           const notification = new Notification(title, {
             body,
             tag: latest?.id ?? "admin-notification",
-            dir: "rtl",
-            lang: "ar",
+            dir,
+            lang,
           });
           notification.onclick = () => {
             window.focus();
@@ -74,7 +76,7 @@ export function useBrowserNotificationAlerts(unreadCount: number | undefined) {
           };
         }
       });
-  }, [unreadCount, navigate, toast]);
+  }, [unreadCount, navigate, toast, t, lang, dir]);
 }
 
 export function useNotificationActions() {

@@ -302,7 +302,7 @@ a.stat:hover .stat-go{opacity:1}
 @media(max-width:900px){.login-side h1{font-size:32px}.login-card{padding:30px 24px}}
 
 /* ===== Theme toggle & topbar ===== */
-.topbar{display:flex;justify-content:flex-end;margin-bottom:14px}
+.topbar{display:flex;justify-content:flex-end;gap:10px;margin-bottom:14px}
 .theme-toggle{width:42px;height:42px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--heading);display:inline-flex;align-items:center;justify-content:center;box-shadow:var(--shadow);transition:transform .16s,background .16s,color .16s}
 .theme-toggle:hover{transform:translateY(-1px);color:var(--gold)}
 .login-theme{position:absolute;top:22px;inset-inline-end:22px;z-index:5}
@@ -468,3 +468,22 @@ body{overflow-x:clip}
 html,body{overflow-x:hidden;max-width:100%}
 #root{max-width:100vw;overflow-x:clip}
 @media(max-width:900px){.main{width:auto;margin:0}.shell{max-width:100vw}}
+
+/* ===== Language toggle & apartment map ===== */
+.lang-toggle{height:42px;min-width:52px;padding:0 12px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--heading);display:inline-flex;align-items:center;justify-content:center;box-shadow:var(--shadow);font-weight:800;font-size:13.5px;transition:transform .16s,background .16s,color .16s}
+.lang-toggle:hover{transform:translateY(-1px);color:var(--gold)}
+.login-toggles{position:absolute;top:22px;inset-inline-end:22px;z-index:5;display:flex;gap:10px}
+@media(max-width:900px){.login-toggles{top:14px;inset-inline-end:14px}}
+[dir="ltr"] .action-btn::after{transform:translate(-50%,4px)}
+[dir="ltr"] .action-btn::before{transform:translate(-50%,4px) rotate(45deg)}
+[dir="ltr"] .action-btn:hover:not(:disabled)::after,[dir="ltr"] .action-btn:focus-visible::after{transform:translate(-50%,0)}
+[dir="ltr"] .action-btn:hover:not(:disabled)::before,[dir="ltr"] .action-btn:focus-visible::before{transform:translate(-50%,0) rotate(45deg)}
+.apt-map-wrap{margin-top:18px}
+.apt-map-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.apt-map-head h3{font-size:15.5px;font-weight:800;color:var(--heading)}
+.apt-map-head a{font-size:13px;color:var(--blue);font-weight:700}
+.apt-map-head a:hover{text-decoration:underline}
+.apt-map{height:300px;border-radius:12px;border:1px solid var(--line);overflow:hidden;z-index:0}
+.apt-map .leaflet-container{font-family:inherit}
+.apt-map-pin{background:none;border:none}
+.apt-map-none{margin-top:16px;color:var(--muted);font-size:13.5px}

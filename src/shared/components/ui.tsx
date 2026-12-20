@@ -1,6 +1,7 @@
 
 import { CSSProperties, ReactNode, createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { Pagination as PaginationType } from "../api/types";
+import { useLanguage } from "../i18n/LanguageContext";
 
 export function PageHead({ title, sub, action }: { title: string; sub?: string; action?: ReactNode }) {
   return <div className="page-head"><div><h1>{title}</h1>{sub && <p>{sub}</p>}</div>{action}</div>;
@@ -65,12 +66,13 @@ export function IconActionButton({
 }
 
 export function Pagination({ p, onPage }: { p: PaginationType; onPage: (n: number) => void }) {
+  const { t } = useLanguage();
   if (p.totalPages <= 1) return null;
   return (
     <div className="pagination">
-      <IconActionButton icon="previous" label="الصفحة السابقة" tone="slate" disabled={p.page <= 1} onClick={() => onPage(p.page - 1)} />
-      <span>صفحة {p.page} من {p.totalPages} · {p.total} نتيجة</span>
-      <IconActionButton icon="next" label="الصفحة التالية" tone="slate" disabled={p.page >= p.totalPages} onClick={() => onPage(p.page + 1)} />
+      <IconActionButton icon="previous" label={t("common.prevPage")} tone="slate" disabled={p.page <= 1} onClick={() => onPage(p.page - 1)} />
+      <span>{t("common.pageOf", { page: p.page, totalPages: p.totalPages, total: p.total })}</span>
+      <IconActionButton icon="next" label={t("common.nextPage")} tone="slate" disabled={p.page >= p.totalPages} onClick={() => onPage(p.page + 1)} />
     </div>
   );
 }
@@ -81,10 +83,12 @@ export function Empty({ title, sub }: { title: string; sub?: string }) {
   return <div className="card empty"><div className="empty-mark">—</div><h3>{title}</h3>{sub && <p>{sub}</p>}</div>;
 }
 export function ErrorBox({ message, retry }: { message: string; retry?: () => void }) {
-  return <div className="card empty error-box"><h3>تعذّر تحميل البيانات</h3><p>{message}</p>
-    {retry && <button className="btn btn-primary" onClick={retry}>إعادة المحاولة</button>}</div>;
+  const { t } = useLanguage();
+  return <div className="card empty error-box"><h3>{t("common.loadError")}</h3><p>{message}</p>
+    {retry && <button className="btn btn-primary" onClick={retry}>{t("common.retry")}</button>}</div>;
 }
 export function Modal({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
+  const { t } = useLanguage();
   useEffect(() => {
     const h = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", h); return () => window.removeEventListener("keydown", h);
@@ -92,14 +96,15 @@ export function Modal({ title, onClose, children, wide }: { title: string; onClo
   return (
     <div className="overlay" onClick={onClose}>
       <div className={`modal ${wide ? "modal-wide" : ""}`} onClick={(e) => e.stopPropagation()}>
-        <div className="modal-head"><h2>{title}</h2><IconActionButton icon="close" label="إغلاق" tone="slate" onClick={onClose} /></div>
+        <div className="modal-head"><h2>{title}</h2><IconActionButton icon="close" label={t("common.close")} tone="slate" onClick={onClose} /></div>
         {children}
       </div>
     </div>
   );
 }
 export function Stars({ rating }: { rating: number }) {
-  return <span className="stars" title={`${rating} من 5`}>{"★".repeat(Math.round(rating))}<span className="stars-off">{"★".repeat(5 - Math.round(rating))}</span></span>;
+  const { t } = useLanguage();
+  return <span className="stars" title={t("stars.of", { rating })}>{"★".repeat(Math.round(rating))}<span className="stars-off">{"★".repeat(5 - Math.round(rating))}</span></span>;
 }
 
 interface ToastItem { id: number; kind: "ok" | "error"; text: string; }

@@ -1,4 +1,5 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from "react";
+import { useLanguage } from "../i18n/LanguageContext";
 
 export type Theme = "light" | "dark";
 const KEY = "admin-dashboard-theme";
@@ -34,7 +35,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
 export function ThemeToggle({ onToggle, className = "" }: { onToggle?: (t: Theme) => void; className?: string }) {
   const { theme, toggle } = useTheme();
-  const label = theme === "dark" ? "الوضع الفاتح" : "الوضع الداكن";
+  const { t } = useLanguage();
+  const label = theme === "dark" ? t("theme.light") : t("theme.dark");
   return (
     <button type="button" className={`theme-toggle ${className}`} aria-label={label} title={label}
       onClick={() => onToggle?.(toggle())}>

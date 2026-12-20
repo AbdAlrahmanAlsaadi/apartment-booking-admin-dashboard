@@ -12,7 +12,7 @@ export interface User {
 export interface UserSummary { id: string; firstName: string; lastName: string; fullName: string; avatarUrl: string | null; phone: string; role: Role; }
 export interface Apartment {
   id: string; ownerId: string; title: string; description: string; governorate: string; city: string;
-  address: string; currency: string; rooms: number; bathrooms: number; beds: number; maxGuests: number;
+  address: string; latitude: number | null; longitude: number | null; currency: string; rooms: number; bathrooms: number; beds: number; maxGuests: number;
   areaSqm: number; amenities: string[]; images: string[]; houseRules: string | null;
   averageRating: number; reviewCount: number; isActive: boolean; pricePerNight: number;
   createdAt: string; owner?: UserSummary;
