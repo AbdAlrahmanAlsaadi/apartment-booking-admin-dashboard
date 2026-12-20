@@ -36,19 +36,20 @@ const metricTabs: { key: Metric; label: string }[] = [
 ];
 
 export default function DashboardPage() {
-  const stats = useStats();
-  const pending = usePendingUsers();
-  const userCounts = useUserStatusCounts();
-  const apartments = useApartmentsOverview();
-  const bookingCounts = useBookingStatusCounts();
-  const unread = useUnread();
-  const actions = useUserActions();
-  const toast = useToast();
   const [metric, setMetric] = useState<Metric>("platform");
   const [hoverBar, setHoverBar] = useState<string | null>(null);
   const [hoverSeg, setHoverSeg] = useState<string | null>(null);
   const [rejecting, setRejecting] = useState<{ id: string; name: string } | null>(null);
   const [reason, setReason] = useState("");
+  const paused = !!rejecting;
+  const stats = useStats(paused);
+  const pending = usePendingUsers(paused);
+  const userCounts = useUserStatusCounts(paused);
+  const apartments = useApartmentsOverview(paused);
+  const bookingCounts = useBookingStatusCounts(paused);
+  const unread = useUnread(paused);
+  const actions = useUserActions();
+  const toast = useToast();
 
   const aptStats = useMemo(() => {
     const list = apartments.data?.data ?? [];
