@@ -13,6 +13,7 @@ type Dialog = { kind: "reject" | "delete" | "identity" | "details"; user: User }
 export default function UsersPage() {
   const [params] = useSearchParams();
   const [search, setSearch] = useState(""); const [debounced, setDebounced] = useState("");
+  const [searchFocused, setSearchFocused] = useState(false);
   const [status, setStatus] = useState(params.get("status") || "");
   const [role, setRole] = useState(""); const [page, setPage] = useState(1);
   const [dialog, setDialog] = useState<Dialog>(null);
@@ -23,7 +24,10 @@ export default function UsersPage() {
   useEffect(() => { const t = setTimeout(() => { setDebounced(search); setPage(1); }, 400); return () => clearTimeout(t); }, [search]);
   useEffect(() => () => { if (identityUrl) URL.revokeObjectURL(identityUrl); }, [identityUrl]);
 
-  const query = useUsers({ status: status || undefined, role: role || undefined, search: debounced || undefined, page });
+  const query = useUsers(
+    { status: status || undefined, role: role || undefined, search: debounced || undefined, page },
+    !!dialog || searchFocused || search !== debounced,
+  );
   const actions = useUserActions();
   const busy = actions.approve.isPending || actions.reject.isPending || actions.remove.isPending;
 
@@ -44,7 +48,7 @@ export default function UsersPage() {
       <div className="toolbar">
         <div className="field search">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input placeholder="ابحث بالاسم أو رقم الهاتف…" value={search} onChange={(e) => setSearch(e.target.value)} />
+          <input placeholder="ابحث بالاسم أو رقم الهاتف…" value={search} onChange={(e) => setSearch(e.target.value)} onFocus={() => setSearchFocused(true)} onBlur={() => setSearchFocused(false)} />
         </div>
         <div className="field"><select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
           <option value="">كل الحالات</option><option value="pending">بانتظار الموافقة</option>
