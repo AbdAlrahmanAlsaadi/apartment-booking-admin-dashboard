@@ -7,7 +7,7 @@ import ApartmentsPage from "../features/apartments/ApartmentsPage";
 import BookingsPage from "../features/bookings/BookingsPage";
 import DashboardPage from "../features/dashboard/DashboardPage";
 import NotificationsPage from "../features/notifications/NotificationsPage";
-import { useUnreadCount } from "../features/notifications/hooks";
+import { useBrowserNotificationAlerts, useUnreadCount } from "../features/notifications/hooks";
 import ReviewsPage from "../features/reviews/ReviewsPage";
 import SettingsPage from "../features/settings/SettingsPage";
 import UsersPage from "../features/users/UsersPage";
@@ -45,6 +45,7 @@ function Layout() {
       .then((u) => setUser({ ...user, ...u })).catch(() => {});
   };
   const unread = useUnreadCount();
+  useBrowserNotificationAlerts(unread.data?.unreadCount);
   if (!user) return null;
   return (
     <div className="shell">
