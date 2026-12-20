@@ -5,7 +5,13 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "../../shared/components/ui";
 import * as notifApi from "./api";
 export const useNotifications = (page: number, unreadOnly: boolean) =>
-  useQuery({ queryKey: ["notifications", page, unreadOnly], queryFn: () => notifApi.listNotifications(page, unreadOnly) });
+  useQuery({
+    queryKey: ["notifications", page, unreadOnly],
+    queryFn: () => notifApi.listNotifications(page, unreadOnly),
+    // Match the unread-count poll so a new notification appears in
+    // the open list without a manual page refresh.
+    refetchInterval: 15000,
+  });
 export const useUnreadCount = () =>
   useQuery({
     queryKey: ["notifications", "unread-count"],
