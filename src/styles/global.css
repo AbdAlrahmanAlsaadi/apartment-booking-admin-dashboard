@@ -39,13 +39,21 @@ input,select,textarea{font-family:inherit;font-size:14px;color:var(--text)}
 .nav a:hover{background:rgba(255,255,255,.06);color:#fff}
 .nav a.active{background:linear-gradient(90deg,rgba(29,78,216,.55),rgba(29,78,216,.22));color:#fff;box-shadow:inset 2px 0 0 var(--gold)}
 .nav .count{margin-inline-start:auto;background:var(--gold);color:#1a1405;font-size:11.5px;font-weight:700;border-radius:99px;padding:0 8px;line-height:20px}
-.side-user{padding:16px 20px;border-top:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:11px}
+.side-user{padding:16px 20px;border-top:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;gap:12px}
+.side-user-row{display:flex;align-items:center;gap:11px}
 .side-user .avatar{background:var(--navy-3);color:#fff;border:1px solid rgba(255,255,255,.18)}
 .side-user .who{flex:1;min-width:0}
 .side-user .who b{display:block;color:#fff;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .side-user .who span{font-size:12px;color:#8fa8c4}
-.logout{background:none;border:1px solid rgba(255,255,255,.16);color:#c3d4e8;border-radius:8px;padding:6px 10px;font-size:12.5px}
-.logout:hover{background:rgba(255,255,255,.08);color:#fff}
+.logout-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 16px;border-radius:11px;border:1px solid transparent;font-size:13.5px;font-weight:700;line-height:1;white-space:nowrap;transition:background .16s,color .16s,border-color .16s,transform .16s}
+.logout-btn svg{flex-shrink:0}
+[dir="rtl"] .logout-btn svg{transform:scaleX(-1)}
+.logout-btn:active{transform:translateY(1px)}
+.logout-btn-side{width:100%;background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.18);color:#e8f0fa}
+.logout-btn-side:hover{background:rgba(214,69,65,.18);border-color:rgba(255,150,140,.5);color:#fff}
+.logout-btn-top{background:var(--surface);border-color:var(--line);color:var(--heading);box-shadow:var(--shadow)}
+.logout-btn-top:hover{background:var(--red-bg);border-color:#e5b8b3;color:var(--red)}
+:root[data-theme="dark"] .logout-btn-top:hover{border-color:#5c2b33}
 .main{flex:1;min-width:0;padding:32px 36px 56px;max-width:1320px;margin:0 auto;width:100%}
 .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px}
 .page-head h1{font-size:30px;font-weight:900;color:var(--heading);line-height:1.25}
@@ -304,7 +312,8 @@ a.stat:hover .stat-go{opacity:1}
 @media(max-width:900px){.login-side h1{font-size:32px}.login-card{padding:30px 24px}}
 
 /* ===== Theme toggle & topbar ===== */
-.topbar{display:flex;justify-content:flex-end;gap:10px;margin-bottom:14px}
+.topbar{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+@media(max-width:480px){.logout-btn-top{padding:0 12px;font-size:13px}}
 .theme-toggle{width:42px;height:42px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--heading);display:inline-flex;align-items:center;justify-content:center;box-shadow:var(--shadow);transition:transform .16s,background .16s,color .16s}
 .theme-toggle:hover{transform:translateY(-1px);color:var(--gold)}
 .login-theme{position:absolute;top:22px;inset-inline-end:22px;z-index:5}
