@@ -7,7 +7,7 @@ import { LanguageToggle, useLanguage } from "../../shared/i18n/LanguageContext";
 
 export default function LoginPage() {
   const { signIn } = useAuth(); const navigate = useNavigate(); const { t } = useLanguage();
-  const [phone, setPhone] = useState("+963900000001");
+  const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState(""); const [busy, setBusy] = useState(false);
 
@@ -41,7 +41,7 @@ export default function LoginPage() {
           {error && <div className="alert alert-error" id="login-error" role="alert">{error}</div>}
           <div className="group">
             <label className="lbl" htmlFor="phone">{t("login.phone")}</label>
-            <input id="phone" className="input" dir="ltr" style={{ textAlign: "left" }} value={phone} onChange={(e) => setPhone(e.target.value)} required autoComplete="username" inputMode="tel" aria-invalid={!!error} aria-describedby={error ? "login-error" : undefined} />
+            <input id="phone" className="input" dir="ltr" style={{ textAlign: "left" }} value={phone} onChange={(e) => setPhone(e.target.value)} required autoComplete="username" inputMode="tel" placeholder="+963 9XX XXX XXX" aria-invalid={!!error} aria-describedby={error ? "login-error" : undefined} />
           </div>
           <div className="group">
             <label className="lbl" htmlFor="password">{t("login.password")}</label>

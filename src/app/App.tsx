@@ -1,6 +1,6 @@
 
 import { Navigate, NavLink, Outlet, Route, Routes, useLocation } from "react-router-dom";
-import { IconActionButton, ToastProvider } from "../shared/components/ui";
+import { ToastProvider } from "../shared/components/ui";
 import { AuthProvider, useAuth } from "../features/auth/AuthContext";
 import LoginPage from "../features/auth/LoginPage";
 import ApartmentsPage from "../features/apartments/ApartmentsPage";
@@ -29,6 +29,18 @@ const nav: { to: string; labelKey: TranslationKey; icon: React.ReactNode; end?: 
   { to: "/notifications", labelKey: "nav.notifications", icon: I("M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8M10.3 21a2 2 0 0 0 3.4 0") },
   { to: "/settings", labelKey: "nav.settings", icon: I("M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.9-2.9l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.9-2.9l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.9 2.9l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.2a1.7 1.7 0 0 0-1.4 1z") },
 ];
+
+function LogoutButton({ label, onClick, className = "" }: { label: string; onClick: () => void; className?: string }) {
+  return (
+    <button type="button" className={`logout-btn ${className}`} onClick={onClick}>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M10 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20H10" />
+        <path d="M14 8l4 4-4 4M18 12H9" />
+      </svg>
+      <span>{label}</span>
+    </button>
+  );
+}
 
 function Layout() {
   const { user, signOut, setUser } = useAuth();
@@ -75,12 +87,14 @@ function Layout() {
           ))}
         </nav>
         <div className="side-user">
-          <div className="avatar">{initials(user.fullName)}</div>
-          <div className="who"><b>{user.fullName}</b><span>{t("common.admin")}</span></div>
-          <IconActionButton icon="logout" label={t("common.logout")} tone="slate" className="action-on-dark" onClick={signOut} />
+          <div className="side-user-row">
+            <div className="avatar">{initials(user.fullName)}</div>
+            <div className="who"><b>{user.fullName}</b><span>{t("common.admin")}</span></div>
+          </div>
+          <LogoutButton label={t("common.logout")} className="logout-btn-side" onClick={signOut} />
         </div>
       </aside>
-      <main className="main"><div className="topbar"><LanguageToggle onToggle={persistLang} /><ThemeToggle onToggle={persistTheme} /></div><div key={useLocation().pathname} className="page-enter"><Outlet /></div></main>
+      <main className="main"><div className="topbar"><LanguageToggle onToggle={persistLang} /><ThemeToggle onToggle={persistTheme} /><LogoutButton label={t("common.logout")} className="logout-btn-top" onClick={signOut} /></div><div key={useLocation().pathname} className="page-enter"><Outlet /></div></main>
     </div>
   );
 }
